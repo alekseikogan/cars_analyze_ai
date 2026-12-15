@@ -7,7 +7,8 @@ import {
   listChatSessions,
   sendChatMessage,
 } from "../api";
-import { ROLE_LABELS, useAuth } from "../auth";
+import { useAuth } from "../auth";
+import { useI18n } from "../i18n";
 import { formatWhen } from "../format";
 
 function renderRichText(text) {
@@ -20,14 +21,9 @@ function renderRichText(text) {
   });
 }
 
-const SUGGESTIONS = [
-  "Какие BMW сейчас доступны?",
-  "Сколько стоит Toyota Camry?",
-  "Покажи забронированные лоты",
-];
-
 export default function ChatPage() {
   const { user, ready } = useAuth();
+  const { t, locale } = useI18n();
   const [sessions, setSessions] = useState([]);
   const [query, setQuery] = useState("");
   const [activeId, setActiveId] = useState(null);
@@ -60,7 +56,7 @@ export default function ChatPage() {
   if (!ready) {
     return (
       <div className="page">
-        <p className="muted">Проверяем сессию...</p>
+        <p className="muted">{t("chat.checking")}</p>
       </div>
     );
   }
@@ -146,18 +142,18 @@ export default function ChatPage() {
     <div className="chat-page">
       <aside className="chat-side">
         <button type="button" className="btn primary new-chat" onClick={onCreate}>
-          Новый чат
+          {t("chat.new")}
         </button>
         <label className="search-field">
-          <span className="sr-only">Поиск по истории</span>
+          <span className="sr-only">{t("chat.searchHistory")}</span>
           <input
             value={query}
-            placeholder="Поиск по истории"
+            placeholder={t("chat.searchHistory")}
             onChange={(event) => setQuery(event.target.value)}
           />
         </label>
         <div className="session-list">
-          {sessions.length === 0 && <p className="muted small">Пока нет диалогов</p>}
+          {sessions.length === 0 && <p className="muted small">{t("chat.noSessions")}</p>}
           {sessions.map((session) => (
             <div
               key={session.id}
@@ -165,13 +161,13 @@ export default function ChatPage() {
             >
               <button type="button" className="session-open" onClick={() => openSession(session.id)}>
                 <strong>{session.title}</strong>
-                <span>{session.preview || "Пустой чат"}</span>
-                <time>{formatWhen(session.updated_at)}</time>
+                <span>{session.preview || t("chat.emptySession")}</span>
+                <time>{formatWhen(session.updated_at, locale)}</time>
               </button>
               <button
                 type="button"
                 className="session-delete"
-                aria-label="Удалить чат"
+                aria-label={t("chat.delete")}
                 onClick={() => onDelete(session.id)}
               >
                 ×
@@ -184,18 +180,18 @@ export default function ChatPage() {
       <section className="chat-main">
         <header className="chat-head">
           <div>
-            <p className="eyebrow">Чат с ИИ</p>
-            <h1>{ROLE_LABELS[user.role] || user.role}</h1>
+            <p className="eyebrow">{t("chat.eyebrow")}</p>
+            <h1>{t(`role.${user.role}`)}</h1>
           </div>
         </header>
 
         <div className="chat-thread" ref={threadRef}>
           {messages.length === 0 && !pending && (
             <div className="chat-empty">
-              <h2>Спросите про машины на аукционе</h2>
-              <p className="muted">Ассистент смотрит каталог, цену и статус. История хранится в этой сессии.</p>
+              <h2>{t("chat.emptyTitle")}</h2>
+              <p className="muted">{t("chat.emptyLede")}</p>
               <div className="suggestions">
-                {SUGGESTIONS.map((text) => (
+                {t("chat.suggestions").map((text) => (
                   <button key={text} type="button" className="chip" onClick={() => setDraft(text)}>
                     {text}
                   </button>
@@ -210,7 +206,7 @@ export default function ChatPage() {
           ))}
           {pending && (
             <article className="bubble assistant pending">
-              <p>Смотрю каталог...</p>
+              <p>{t("chat.thinking")}</p>
             </article>
           )}
         </div>
@@ -221,12 +217,12 @@ export default function ChatPage() {
           <textarea
             rows={2}
             value={draft}
-            placeholder="Напишите вопрос и нажмите Enter"
+            placeholder={t("chat.placeholder")}
             onChange={(event) => setDraft(event.target.value)}
             onKeyDown={onKeyDown}
           />
           <button className="btn primary" type="submit" disabled={pending || !draft.trim()}>
-            Отправить
+            {t("chat.send")}
           </button>
         </form>
       </section>

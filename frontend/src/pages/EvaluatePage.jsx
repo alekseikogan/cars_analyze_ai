@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import SearchSelect from "../components/SearchSelect";
 import { BRANDS, CARS } from "../data/cars";
-import { BODY_TYPES, COLORS, STATUS_LABELS, YEARS } from "../data/options";
+import { BODY_TYPES, COLORS, YEARS } from "../data/options";
+import { useI18n } from "../i18n";
 import { createVehicle, getListingByVehicle, getVehicle } from "../api";
 
 const emptyForm = {
@@ -15,6 +16,7 @@ const emptyForm = {
 };
 
 export default function EvaluatePage() {
+  const { t } = useI18n();
   const [form, setForm] = useState(emptyForm);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -87,13 +89,13 @@ export default function EvaluatePage() {
     setAuctionListingId(null);
 
     if (!form.brand || !form.model) {
-      setError("Выберите марку и модель");
+      setError(t("eval.errBrand"));
       return;
     }
 
     const mileage = Number(form.mileage);
     if (!Number.isFinite(mileage) || mileage < 0) {
-      setError("Укажите корректный пробег");
+      setError(t("eval.errMileage"));
       return;
     }
 
@@ -118,18 +120,15 @@ export default function EvaluatePage() {
 
   return (
     <div className="page evaluate">
-      <h1>Оценка автомобиля</h1>
-      <p className="muted">
-        Заполните данные — отправим на enrichment и ML, потом появится ссылка на
-        аукцион.
-      </p>
+      <h1>{t("eval.title")}</h1>
+      <p className="muted">{t("eval.lede")}</p>
 
       <form className="card form" onSubmit={onSubmit}>
         <SearchSelect
-          label="Марка"
+          label={t("eval.brand")}
           value={form.brand}
           options={BRANDS}
-          placeholder="Начните вводить марку..."
+          placeholder={t("eval.brandPlaceholder")}
           required
           onChange={(brand) =>
             setForm((prev) => ({ ...prev, brand, model: "" }))
@@ -137,17 +136,17 @@ export default function EvaluatePage() {
         />
 
         <SearchSelect
-          label="Модель"
+          label={t("eval.model")}
           value={form.model}
           options={models}
-          placeholder={form.brand ? "Найдите модель..." : "Сначала выберите марку"}
+          placeholder={form.brand ? t("eval.modelPlaceholder") : t("eval.modelPickBrand")}
           disabled={!form.brand}
           required
           onChange={(model) => setForm((prev) => ({ ...prev, model }))}
         />
 
         <label className="field">
-          <span>Год</span>
+          <span>{t("eval.year")}</span>
           <select
             value={form.year}
             onChange={(e) =>
@@ -163,7 +162,7 @@ export default function EvaluatePage() {
         </label>
 
         <label className="field">
-          <span>Кузов</span>
+          <span>{t("eval.body")}</span>
           <select
             value={form.body_type}
             onChange={(e) =>
@@ -179,7 +178,7 @@ export default function EvaluatePage() {
         </label>
 
         <label className="field">
-          <span>Пробег (км)</span>
+          <span>{t("eval.mileage")}</span>
           <input
             type="number"
             min="0"
@@ -192,7 +191,7 @@ export default function EvaluatePage() {
         </label>
 
         <label className="field">
-          <span>Цвет (необязательно)</span>
+          <span>{t("eval.color")}</span>
           <select
             value={form.color}
             onChange={(e) =>
@@ -211,15 +210,15 @@ export default function EvaluatePage() {
         {error && <p className="error">{error}</p>}
 
         <button type="submit" className="btn primary" disabled={submitting}>
-          {submitting ? "Отправка..." : "Отправить на оценку"}
+          {submitting ? t("eval.submitting") : t("eval.submit")}
         </button>
       </form>
 
       {vehicleId && (
         <div className="card status-box">
-          <h2>Статус заявки #{vehicleId}</h2>
+          <h2>{t("eval.statusTitle", { id: vehicleId })}</h2>
           <ol className="steps">
-            <li className={status ? "done" : ""}>Принято</li>
+            <li className={status ? "done" : ""}>{t("eval.stepAccepted")}</li>
             <li
               className={
                 status === "processing" || status === "ready"
@@ -229,28 +228,28 @@ export default function EvaluatePage() {
                     : ""
               }
             >
-              Оценивается (CV / enrichment + ML)
+              {t("eval.stepProcessing")}
             </li>
             <li className={status === "ready" ? "done" : status === "failed" ? "fail" : ""}>
-              Готово
+              {t("eval.stepReady")}
             </li>
           </ol>
           <p>
-            Сейчас: <strong>{STATUS_LABELS[status] || status || "—"}</strong>
+            {t("eval.now")} <strong>{status ? t(`status.${status}`) : "—"}</strong>
           </p>
           {status === "ready" && (
             <p>
               {auctionListingId ? (
                 <Link className="btn primary" to={`/auction/${auctionListingId}`}>
-                  Открыть на аукционе
+                  {t("eval.open")}
                 </Link>
               ) : (
-                <span className="muted">Ждём появление лота на аукционе...</span>
+                <span className="muted">{t("eval.waitListing")}</span>
               )}
             </p>
           )}
           {status === "failed" && (
-            <p className="error">Оценка не удалась. Попробуйте ещё раз.</p>
+            <p className="error">{t("eval.failed")}</p>
           )}
         </div>
       )}

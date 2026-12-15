@@ -2,10 +2,12 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { registerAccount } from "../api";
 import { useAuth } from "../auth";
+import { useI18n } from "../i18n";
 
 export default function RegisterPage() {
   const navigate = useNavigate();
   const { saveAuth } = useAuth();
+  const { t } = useI18n();
   const [login, setLogin] = useState("");
   const [password, setPassword] = useState("");
   const [role, setRole] = useState("support");
@@ -30,10 +32,10 @@ export default function RegisterPage() {
   return (
     <div className="page auth-page">
       <form className="card auth-card" onSubmit={onSubmit}>
-        <p className="eyebrow">Новый сотрудник</p>
-        <h1>Регистрация</h1>
+        <p className="eyebrow">{t("register.eyebrow")}</p>
+        <h1>{t("register.title")}</h1>
         <label className="field">
-          <span>Логин</span>
+          <span>{t("auth.login")}</span>
           <input
             value={login}
             minLength={3}
@@ -42,7 +44,7 @@ export default function RegisterPage() {
           />
         </label>
         <label className="field">
-          <span>Пароль</span>
+          <span>{t("auth.password")}</span>
           <input
             type="password"
             minLength={6}
@@ -52,21 +54,21 @@ export default function RegisterPage() {
           />
         </label>
         <label className="field">
-          <span>Роль</span>
+          <span>{t("auth.role")}</span>
           <select value={role} onChange={(event) => setRole(event.target.value)}>
-            <option value="support">Техподдержка</option>
-            <option value="auction_manager">Менеджер аукциона</option>
+            <option value="support">{t("role.support")}</option>
+            <option value="auction_manager">{t("role.auction_manager")}</option>
           </select>
         </label>
         <p className="muted small">
-          Техподдержка спрашивает про машины. Менеджер аукциона ещё и бронирует лоты.
+          {t("register.roleHint")}
         </p>
         {error && <p className="error">{error}</p>}
         <button className="btn primary" type="submit" disabled={pending}>
-          {pending ? "Создаём..." : "Создать аккаунт"}
+          {pending ? t("register.pending") : t("register.submit")}
         </button>
         <p className="muted small">
-          Уже есть аккаунт? <Link to="/login">Войти</Link>
+          {t("register.haveAccount")} <Link to="/login">{t("register.toLogin")}</Link>
         </p>
       </form>
     </div>

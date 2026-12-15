@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { getListing, reserveListing } from "../api";
 import { useAuth } from "../auth";
 import { formatPrice } from "../format";
+import { useI18n } from "../i18n";
 
 export default function AuctionDetailPage() {
   const { id } = useParams();
@@ -13,6 +14,7 @@ export default function AuctionDetailPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [modalText, setModalText] = useState("");
   const { user } = useAuth();
+  const { t, locale } = useI18n();
 
   useEffect(() => {
     let cancelled = false;
@@ -38,7 +40,7 @@ export default function AuctionDetailPage() {
     try {
       const result = await reserveListing(id);
       setListing(result.listing);
-      setModalText(result.message || "Вы успешно забронировали авто");
+      setModalText(t("detail.reserved"));
       setModalOpen(true);
     } catch (err) {
       setError(err.message);
@@ -50,7 +52,7 @@ export default function AuctionDetailPage() {
   if (loading) {
     return (
       <div className="page">
-        <p>Загрузка карточки...</p>
+        <p>{t("detail.loading")}</p>
       </div>
     );
   }
@@ -58,8 +60,8 @@ export default function AuctionDetailPage() {
   if (!listing) {
     return (
       <div className="page">
-        <p className="error">{error || "Лот не найден"}</p>
-        <Link to="/auction">Назад к списку</Link>
+        <p className="error">{error || t("detail.notFound")}</p>
+        <Link to="/auction">{t("detail.backToList")}</Link>
       </div>
     );
   }
@@ -70,7 +72,7 @@ export default function AuctionDetailPage() {
   return (
     <div className="page">
       <p>
-        <Link to="/auction">← К списку</Link>
+        <Link to="/auction">{t("detail.back")}</Link>
       </p>
 
       <div className="card detail">
@@ -79,27 +81,27 @@ export default function AuctionDetailPage() {
         </h1>
         <dl className="details">
           <div>
-            <dt>Год</dt>
+            <dt>{t("detail.year")}</dt>
             <dd>{listing.year}</dd>
           </div>
           <div>
-            <dt>Кузов</dt>
+            <dt>{t("detail.body")}</dt>
             <dd>{listing.body_type}</dd>
           </div>
           <div>
-            <dt>Пробег</dt>
-            <dd>{listing.mileage.toLocaleString("ru-RU")} км</dd>
+            <dt>{t("detail.mileage")}</dt>
+            <dd>{listing.mileage.toLocaleString(locale)} {t("common.km")}</dd>
           </div>
           <div>
-            <dt>Цвет</dt>
+            <dt>{t("detail.color")}</dt>
             <dd>{listing.color || "—"}</dd>
           </div>
           <div>
-            <dt>Оценка цены</dt>
-            <dd className="price">{formatPrice(listing.predicted_price)}</dd>
+            <dt>{t("detail.price")}</dt>
+            <dd className="price">{formatPrice(listing.predicted_price, locale, t("common.priceTbd"))}</dd>
           </div>
           <div>
-            <dt>Уверенность ML</dt>
+            <dt>{t("detail.confidence")}</dt>
             <dd>
               {listing.confidence != null
                 ? `${Math.round(listing.confidence * 100)}%`
@@ -107,9 +109,9 @@ export default function AuctionDetailPage() {
             </dd>
           </div>
           <div>
-            <dt>Статус</dt>
+            <dt>{t("detail.status")}</dt>
             <dd>
-              {listing.status === "listed" ? "Забронировано" : "Доступно к брони"}
+              {listing.status === "listed" ? t("common.reserved") : t("detail.availableToReserve")}
             </dd>
           </div>
         </dl>
@@ -118,17 +120,17 @@ export default function AuctionDetailPage() {
 
         {canReserve ? (
           <button type="button" className="btn primary" disabled={reserving} onClick={onReserve}>
-            {reserving ? "Бронируем..." : "Забронировать авто"}
+            {reserving ? t("detail.reserving") : t("detail.reserve")}
           </button>
         ) : isAvailable ? (
           <p className="muted">
             {user
-              ? "Бронировать может менеджер аукциона."
-              : "Чтобы забронировать, войдите как менеджер аукциона."}
+              ? t("detail.managerOnly")
+              : t("detail.loginAsManager")}
           </p>
         ) : (
           <button type="button" className="btn" disabled>
-            Уже забронировано
+            {t("detail.alreadyReserved")}
           </button>
         )}
       </div>
@@ -141,7 +143,7 @@ export default function AuctionDetailPage() {
             role="dialog"
             aria-modal="true"
           >
-            <h2>Готово!</h2>
+            <h2>{t("detail.done")}</h2>
             <p>{modalText}</p>
             <p className="muted">
               {listing.brand} {listing.model}, {listing.year}
@@ -151,7 +153,7 @@ export default function AuctionDetailPage() {
               className="btn primary"
               onClick={() => setModalOpen(false)}
             >
-              Отлично
+              {t("detail.ok")}
             </button>
           </div>
         </div>

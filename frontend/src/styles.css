@@ -728,3 +728,30 @@ a.btn:hover {
     transition: none !important;
   }
 }
+
+/* Переключатель языка RU / EN */
+.lang-switch {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  margin-right: 6px;
+}
+
+.lang-switch button {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 5px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.lang-switch button.active {
+  color: #1b140a;
+  background: linear-gradient(180deg, #f3deae, var(--gold));
+}

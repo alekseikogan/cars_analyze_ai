@@ -2,12 +2,14 @@ import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { getListings } from "../api";
 import { formatPrice } from "../format";
+import { useI18n } from "../i18n";
 
 export default function AuctionListPage() {
   const [listings, setListings] = useState([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [searchParams] = useSearchParams();
+  const { t, locale } = useI18n();
   const highlightVehicle = searchParams.get("vehicle");
 
   useEffect(() => {
@@ -30,14 +32,14 @@ export default function AuctionListPage() {
 
   return (
     <div className="page">
-      <h1>Аукцион</h1>
-      <p className="muted">Машины, готовые к продаже / бронированию.</p>
+      <h1>{t("list.title")}</h1>
+      <p className="muted">{t("list.lede")}</p>
 
-      {loading && <p>Загрузка...</p>}
+      {loading && <p>{t("common.loading")}</p>}
       {error && <p className="error">{error}</p>}
 
       {!loading && listings.length === 0 && (
-        <p className="muted">Пока нет лотов. Сначала отправьте авто на оценку.</p>
+        <p className="muted">{t("list.empty")}</p>
       )}
 
       <div className="listing-grid">
@@ -54,11 +56,11 @@ export default function AuctionListPage() {
                 {item.brand} {item.model}
               </h3>
               <p>
-                {item.year} · {item.body_type} · {item.mileage.toLocaleString("ru-RU")} км
+                {item.year} · {item.body_type} · {item.mileage.toLocaleString(locale)} {t("common.km")}
               </p>
-              <p className="price">{formatPrice(item.predicted_price)}</p>
+              <p className="price">{formatPrice(item.predicted_price, locale, t("common.priceTbd"))}</p>
               <p className="muted small">
-                {item.status === "listed" ? "Забронировано" : "Доступно"}
+                {item.status === "listed" ? t("common.reserved") : t("common.available")}
               </p>
             </Link>
           );

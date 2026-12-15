@@ -29,9 +29,3 @@ export const COLORS = [
   "Beige",
 ];
 
-export const STATUS_LABELS = {
-  created: "Принято",
-  processing: "Оценивается (enrichment + ML)",
-  ready: "Готово к аукциону",
-  failed: "Ошибка оценки",
-};

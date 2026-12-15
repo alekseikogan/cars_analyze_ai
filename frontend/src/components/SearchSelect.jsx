@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useI18n } from "../i18n";
 
 export default function SearchSelect({
   label,
@@ -10,6 +11,7 @@ export default function SearchSelect({
   required = false,
 }) {
   const listId = useId();
+  const { t } = useI18n();
   const wrapRef = useRef(null);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState(value || "");
@@ -70,7 +72,7 @@ export default function SearchSelect({
       {open && !disabled && (
         <ul className="dropdown" id={listId} role="listbox">
           {filtered.length === 0 && (
-            <li className="dropdown-empty">Ничего не найдено</li>
+            <li className="dropdown-empty">{t("common.nothingFound")}</li>
           )}
           {filtered.map((item) => (
             <li key={item}>
